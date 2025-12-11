@@ -44,7 +44,9 @@ export async function POST(request: Request) {
                 const hasedPassword = await bcrypt.hash(password, 10);
                 existingUserByEmail.password = hasedPassword;
                 existingUserByEmail.verifyCode = verifyCode;
-                existingUserByEmail.verifyCodeExpiry = new Date(Date.now() + 3600000);
+                existingUserByEmail.verifyCodeE
+b6fa0fc add zod validation
+f5e786b add zod velidationxpiry = new Date(Date.now() + 3600000);
                 await existingUserByEmail.save();
             }
         } else {

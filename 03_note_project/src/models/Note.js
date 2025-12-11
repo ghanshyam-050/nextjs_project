@@ -13,6 +13,6 @@ const noteSchema = new Schema({
     timestamps: true
 });
 
-const noteModel = mongoose.model("Note", noteSchema);
+const noteModel =mongoose.models.Note || mongoose.model("Note", noteSchema);
 
 export default noteModel;

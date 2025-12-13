@@ -5,9 +5,10 @@ import { NextResponse } from "next/server";
 
 export async function GET() {
     try {
-
-        const notes = await noteModel.find({});
-
+        await dbConnect();
+        console.log("hello ooooo oooo");
+        const notes = await noteModel.find();
+        console.log("hello ooooo oooo");
         return NextResponse.json(
             {
                 success: true,

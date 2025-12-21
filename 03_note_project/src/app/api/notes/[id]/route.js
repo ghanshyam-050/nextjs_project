@@ -49,7 +49,7 @@ export async function DELETE(request, { params }) {
     }
 }
 
-export async function PATCH(request, {params}){
+export async function PUT(request, {params}){
 
     const {id} = await params;
     if(!mongoose.Types.ObjectId.isValid(id)){
@@ -72,7 +72,8 @@ export async function PATCH(request, {params}){
 
         const updateUser = await noteModel.findByIdAndUpdate(
             id,
-            body
+            body,
+            { new: true } 
         )
 
         console.log("UPDATEUSER ::::", updateUser);
@@ -90,7 +91,8 @@ export async function PATCH(request, {params}){
         return NextResponse.json(
             {
                 success:true,
-                message:updateUser
+                message:updateUser,
+                data: updateUser
             },
             {status:200}
         )

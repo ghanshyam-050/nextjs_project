@@ -1,37 +1,100 @@
 "use client";
-
 import React, { use, useState } from "react";
-// import toast from "react-hot-toast";
+import toast from "react-hot-toast";
 
-const NotesClient = ({initialNotes}) => {
- 
-    const [note, setNote] = useState(initialNotes);
+const NotesClient = ({ initialNotes }) => {
+  const [notes, setNotes] = useState(initialNotes);
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    const [title, setTitle] = useState("");
-    const [content, setContent] = useState("");
-    const [loading, setLoading] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editContent, setEditContent] = useState("");
+  const createNote = async (e) => {
+    e.preventDefault();
 
-    const createNote = async (e) =>{
-        e.preventDefault();
-        
-        if(!title.trim() || !content.trim()) return;
+    if (!title.trim() || !content.trim()) return;
 
-        setLoading(true);
-        try {
-            console.log("hello 000000000000000000000000000000")
-            const result = await fetch("http://localhost:3000/api/notes", {
-                method:"POST",
-                headers:{"Content-Type": "application/json"},
-                body:JSON.stringify({title, content})
-            }) 
-            console.log("hello 000000000000000000000000000000")
-            const response = await result.json();
-            console.log(response);
-            setLoading(false);
-        } catch (error) {
-            console.log("Error creating note:", error.message);
-        }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, content }),
+      });
+      const result = await response.json();
+      if (result.success) {
+        setNotes([result.data, ...notes]);
+        toast.success("Notes created successfully");
+        setTitle("");
+        setContent("");
+      }
+      setLoading(false);
+    } catch (error) {
+      console.error("Error creating note:", error);
+      toast.error("Something went wrong");
     }
+  };
+
+  const deleteNote = async (id) => {
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "DELETE",
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        setNotes(notes.filter((note) => note._id !== id));
+        toast.success("Notes Deleted Successfully");
+      }
+    } catch (error) {
+      console.error("Error deleting note:", error);
+      toast.error("Something went wrong");
+    }
+  };
+
+  const updateNote = async (id) => {
+    if (!editTitle.trim() || !editContent.trim()) return;
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`/api/notes/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: editTitle, content: editContent }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast.success("Notes updated successfully");
+        setNotes(notes.map((note) => (note._id === id ? result.data : note)));
+        setEditingId(null);
+        setEditTitle("");
+        setEditContent("");
+      }
+
+      setLoading(false);
+    } catch (error) {
+      console.error("Error updating note:", error);
+      toast.error("Somethin went wrong");
+    }
+  };
+
+  const startEdit = (note) => {
+    setEditingId(note._id);
+    setEditTitle(note.title);
+    setEditContent(note.content);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditTitle("");
+    setEditContent("");
+  };
 
   return (
     <div className="space-y-6">
@@ -65,7 +128,7 @@ const NotesClient = ({initialNotes}) => {
           </button>
         </div>
       </form>
-{/* 
+
       <div className="space-y-4">
         <h2 className="text-xl font-semibold">Your Notes ({notes.length})</h2>
         {notes.length === 0 ? (
@@ -113,7 +176,7 @@ const NotesClient = ({initialNotes}) => {
               ) : (
                 <>
                   {/* view */}
-                  {/* <div className="flex justify-between items-start mb-2">
+                  <div className="flex justify-between items-start mb-2">
                     <h3 className="text-lg font-semibold">{note.title}</h3>
                     <div className="flex gap-2">
                       <button
@@ -145,7 +208,7 @@ const NotesClient = ({initialNotes}) => {
             </div>
           ))
         )}
-      </div> */}
+      </div>
     </div>
   );
 };

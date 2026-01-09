@@ -44,3 +44,10 @@ export async function createContact(formData) {
     }
 
 }
+
+export async function getContact() {
+    await connectDB();
+
+    const contacts = await Contact.find({}).sort({crea})
+
+}

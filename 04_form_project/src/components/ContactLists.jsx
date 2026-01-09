@@ -8,7 +8,6 @@ import { Button } from './ui/button';
 const ContactLists = async() => {
 
   const contacts = await getContact();
-  console.log(contacts);
 
   return (
     <div className="space-y-6">

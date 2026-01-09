@@ -2,7 +2,8 @@
 
 import connectDB from "@/lib/db";
 import { Contact } from "@/models/Contect";
-import { success } from "zod";
+import { revalidateTag, unstable_cache } from "next/cache";
+
 
 export async function createContact(formData) {
 
@@ -30,8 +31,8 @@ export async function createContact(formData) {
         })
 
         return {
-            success:true,
-            message:"Message sent successfully",
+            success: true,
+            message: "Message sent successfully",
             contactId: contact._id.toString(),
         };
 
@@ -46,8 +47,55 @@ export async function createContact(formData) {
 }
 
 export async function getContact() {
-    await connectDB();
+    try {
+        await connectDB();
 
-    const contacts = await Contact.find({}).sort({crea})
+        const contacts = await Contact.find({}).sort({ createdAt: -1 }).lean()
 
+        return contacts.map((contact) => ({
+            ...contact,
+            _id: contact._id.toString(),
+            createdAt: contact.createdAt,
+            updatedAt: contact.updatedAt
+        }))
+    } catch (error) {
+        console.log("Error fetching contacts : ", error);
+        return []
+    }
+}
+
+
+export async function updateContact(contactId, status) {
+    try {
+        await connectDB()
+
+        await Contact.findByIdAndUpdate(contactId, {status});
+        revalidateTag("ContactStats");
+
+        return {success:true}
+
+    } catch (error) {
+        console.log("Error Update contact status :", error);
+        return {success: false, error: "Faild to update contact"}
+    }
+}
+
+
+export async function getContactStats() {
+    const getCachedStats = unstable_cache(
+        async () => {
+            await connectDB();
+
+            const total = await Contact.countDocuments();
+            const newCount = await Contact.countDocuments({status: "new"})
+            const readCount = await Contact.countDocuments({status: "read"})
+            const repliedCount = await Contact.countDocuments({status : "replied"})
+
+            return {total, newCount, readCount, repliedCount}
+        },
+        ["ContactStats"],
+        {tags:["ContactStats"]}
+    )
+
+    return getCachedStats()
 }
